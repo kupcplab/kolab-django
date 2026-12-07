@@ -89,7 +89,7 @@ def qna_list(request):
 
     qnas = qnas.annotate(
         comment_count=Count('comments')
-    )
+    ).order_by('-id')
 
     paginator = Paginator(qnas, 10)
     page_number = request.GET.get('page')
