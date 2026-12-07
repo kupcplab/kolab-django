@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-4 py-md-5 board-wrapper">
+
+    <br class="mobile-delete">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold display-6 display-md-4">
+            Q&amp;A 글쓰기
+        </h2>
+    </div>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+
+        <div class="mb-4">
+
+            <label class="form-label fw-bold"
+                   for="{{ field.id_for_label }}">
+
+                {{ field.label }}
+
+            </label>
+
+            {{ field }}
+
+            {% for error in field.errors %}
+
+            <div class="text-danger">
+                {{ error }}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+        <div class="text-muted mb-4">
+            작성한 게시글은 즉시 공개됩니다.
+            개인정보나 민감한 정보는 입력하지 말아 주세요.
+        </div>
+
+        <div class="text-end">
+
+            <a href="{% url 'board:qna_list' %}"
+               class="btn btn-outline-dark board-btn">
+                취소
+            </a>
+
+            <button type="submit"
+                    class="btn btn-dark board-btn">
+                등록
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
