@@ -13,43 +13,45 @@
         </h2>
     </div>
 
-    {% include "projects/social/_sel.html" %}
+    {% for project in items %}
+        {% if project.blocks %}
+            {% include "projects/social/_module.html" with module=project %}
+        {% else %}
+            <div class="row justify-content-center mb-2 mb-md-6">
 
-    {% for project in socialproject_list %}
-        <div class="row justify-content-center mb-2 mb-md-6">
+                <!-- project title -->
+                <h3 class="fw-bold text-center project-title mb-3 mb-md-4">
+                    {{ project.title }}
+                </h3>
 
-            <!-- project title -->
-            <h3 class="fw-bold text-center project-title mb-3 mb-md-4">
-                {{ project.title }}
-            </h3>
+                <!-- image -->
+                {% if project.photo %}
+                <div class="text-center col-11 col-md-8 col-lg-7 mb-3 mb-md-4">
+                    <img src="{{ project.photo.url }}"
+                         class="img-fluid rounded shadow-sm"
+                         style="max-width: 100%; height: auto;">
+                </div>
+                {% endif %}
 
-            <!-- image -->
-            {% if project.photo %}
-            <div class="text-center col-11 col-md-8 col-lg-7 mb-3 mb-md-4">
-                <img src="{{ project.photo.url }}"
-                     class="img-fluid rounded shadow-sm"
-                     style="max-width: 100%; height: auto;">
-            </div>
-            {% endif %}
+                <!-- url -->
+                {% if project.url %}
+                <div class="text-center mb-4">
+                    <a href="{{ project.url }}"
+                    target="_blank"
+                    class="btn btn-primary rounded-pill px-4 py-2">
+                        {{ project.button_label }}
+                    </a>
+                </div>
+                {% endif %}
 
-            <!-- url -->
-            {% if project.url %}
-            <div class="text-center mb-4">
-                <a href="{{ project.url }}"
-                target="_blank"
-                class="btn btn-primary rounded-pill px-4 py-2">
-                    {{ project.button_label }}
-                </a>
-            </div>
-            {% endif %}
-
-            <!-- description -->
-            <div class="row justify-content-center">
-                <div class="col-11 col-md-10 col-lg-9">
-                    <p class="description-text">{{ project.description }}</p>
+                <!-- description -->
+                <div class="row justify-content-center">
+                    <div class="col-11 col-md-10 col-lg-9">
+                        <p class="description-text">{{ project.description }}</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
 
         {% if not forloop.last %}
         <hr class="my-4 my-md-5"

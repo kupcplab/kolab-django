@@ -1,0 +1,53 @@
+<section class="sel mb-4">
+    <h3 class="fw-bold text-center project-title mb-3 mb-md-4">{{ module.title }}</h3>
+
+    <div class="row justify-content-center">
+        <div class="col-11 col-md-10 col-lg-9">
+            {% for block in module.blocks.all %}
+                {% if block.subtitle %}<h4 class="sel-heading">{{ block.subtitle }}</h4>{% endif %}
+
+                {% if block.kind == 'text' %}
+                    {% if block.text %}<p class="sel-text">{{ block.text|linebreaksbr }}</p>{% endif %}
+
+                {% elif block.kind == 'chips' %}
+                    <ul class="sel-emotions">
+                        {% for word in block.words %}<li>{{ word }}</li>{% endfor %}
+                    </ul>
+
+                {% elif block.kind == 'images' %}
+                    <div class="row g-3 justify-content-center mb-3">
+                        {% if block.image1 %}<div class="col-12 col-md-6"><img src="{{ block.image1.url }}" class="img-fluid rounded shadow-sm" alt="{{ module.title }}"></div>{% endif %}
+                        {% if block.image2 %}<div class="col-12 col-md-6"><img src="{{ block.image2.url }}" class="img-fluid rounded shadow-sm" alt="{{ module.title }}"></div>{% endif %}
+                    </div>
+
+                {% elif block.kind == 'cards' %}
+                    <div class="row g-3 text-center justify-content-center mb-2">
+                        {% for card in block.lines %}
+                        <div class="col-12 col-md-4"><div class="sel-card">
+                            <strong>{{ card.0 }}</strong><p>{{ card.1 }}</p><small>{{ card.2 }}</small>
+                        </div></div>
+                        {% endfor %}
+                    </div>
+                    {% if block.note %}<p class="sel-note">{{ block.note }}</p>{% endif %}
+
+                {% elif block.kind == 'table' %}
+                    <div class="table-responsive">
+                        <table class="table sel-table text-center align-middle">
+                            {% if block.note %}<caption>{{ block.note }}</caption>{% endif %}
+                            {% for row in block.lines %}
+                                {% if forloop.first %}
+                                    <thead><tr>{% for cell in row %}<th>{{ cell }}</th>{% endfor %}</tr></thead>
+                                {% else %}
+                                    <tr>{% for cell in row %}{% if forloop.first %}<th>{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>
+                                {% endif %}
+                            {% endfor %}
+                        </table>
+                    </div>
+
+                {% elif block.kind == 'free' %}
+                    <div class="sel-extra">{{ block.rich|safe }}</div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
