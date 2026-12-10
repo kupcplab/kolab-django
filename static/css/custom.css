@@ -361,3 +361,18 @@
         height: auto !important;
     }
 }
+
+
+/* ==================================================
+   Social Projects - 사회정서학습
+================================================== */
+.sel-text { word-break: keep-all; line-height: 1.8; text-align: justify; }
+.sel-heading { font-size: 1.2rem; font-weight: 700; margin: 3rem 0 1rem; padding-left: 10px; border-left: 4px solid var(--mint-dark); }
+.sel-emotions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; margin: 1.5rem 0 0; list-style: none; }
+.sel-emotions li { background: #ebf6f8; border: 1px solid var(--mint); border-radius: 50px; padding: 6px 16px; }
+.sel-card { background: #ebf6f8; border-radius: 12px; padding: 20px 16px; height: 100%; word-break: keep-all; }
+.sel-card strong { color: var(--mint-dark); font-size: 1.1rem; }
+.sel-card p { margin: 8px 0; }
+.sel-note { text-align: right; font-size: 0.85rem; color: #777; margin-top: 12px; }
+.sel-table { font-size: 0.9rem; white-space: nowrap; }
+.sel-table thead th { background: #ebf6f8; }
