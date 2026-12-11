@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-{% load static %}
 
 {% block content %}
 
@@ -14,16 +13,18 @@
         </h2>
     </div>
 
+    {% if contact.map_image %}
     <!-- 약도 -->
     <div class="row justify-content-center mb-4">
         <div class="col-lg-8 col-md-10">
-            <a href="{% static 'images/contact_map.png' %}" target="_blank">
-                <img src="{% static 'images/contact_map.png' %}" class="img-fluid rounded shadow-sm w-100"
-                     alt="약도: 고려대역 1번 출구에서 법학관 구관 303호까지 가는 길">
+            <a href="{{ contact.map_image.url }}" target="_blank">
+                <img src="{{ contact.map_image.url }}" class="img-fluid rounded shadow-sm w-100"
+                     alt="오시는 길 약도">
             </a>
-            <p class="text-end text-muted small mt-1 mb-0">지도 출처: 네이버 지도 (경로 표시 추가)</p>
+            {% if contact.map_caption %}<p class="text-end text-muted small mt-1 mb-0">{{ contact.map_caption }}</p>{% endif %}
         </div>
     </div>
+    {% endif %}
 
     <!-- Contact Info -->
     <div class="row justify-content-center">
@@ -31,17 +32,13 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4 p-md-5">
 
-                    <h5 class="fw-bold mb-3">Address</h5>
-                    <p class="mb-4">
-                        (02841) 서울시 성북구 안암로 145 인문계 캠퍼스 법학관 구관 303호<br><br>
-                        Room 303, Korea University Law Building (Old),<br>
-                        145 Anam-ro, Seongbuk-gu, Seoul 02841, Republic of Korea
-                    </p>
+                    {% if contact.address_title %}<h5 class="fw-bold mb-3">{{ contact.address_title }}</h5>{% endif %}
+                    {% if contact.address %}<p class="mb-4">{{ contact.address|linebreaksbr }}</p>{% endif %}
 
-                    <h5 class="fw-bold mb-3">Contact Information</h5>
-                    <p class="mb-2">
-                        E-mail: elip@korea.ac.kr
-                    </p>
+                    {% if contact.info_title %}<h5 class="fw-bold mb-3">{{ contact.info_title }}</h5>{% endif %}
+                    {% if contact.info %}<p class="mb-2">{{ contact.info|linebreaksbr }}</p>{% endif %}
+
+                    {% if contact.extra %}<div class="mt-4">{{ contact.extra|safe }}</div>{% endif %}
 
                 </div>
             </div>
