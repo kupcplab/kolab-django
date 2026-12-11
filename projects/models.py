@@ -12,6 +12,7 @@ class ResearchProject(models.Model):
 
 class SocialProject(models.Model):
     title = models.CharField(max_length=100)
+    order = models.PositiveIntegerField('순서', default=100, help_text='숫자가 작을수록 위에 보입니다.')
     description = models.TextField()
     photo = models.ImageField(blank=True, upload_to='projects/social')
     url = models.URLField(blank=True)
@@ -67,3 +68,53 @@ class SelProgram(models.Model):
 
     def table(self):
         return [[c.strip() for c in line.split('|')] for line in self.table_rows.splitlines() if line.strip()]
+
+
+class Module(models.Model):
+    """Social Projects에 올리는 조립식 모듈. 블록을 쌓아서 만듦."""
+    title = models.CharField('제목', max_length=200)
+    order = models.PositiveIntegerField('순서', default=100, help_text='숫자가 작을수록 위에 보입니다.')
+    is_visible = models.BooleanField('홈페이지에 보이기', default=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = '모듈'
+        verbose_name_plural = '모듈'
+
+    def __str__(self):
+        return self.title
+
+
+class Block(models.Model):
+    KINDS = [
+        ('text', '글'),
+        ('chips', '키워드 버튼'),
+        ('images', '이미지'),
+        ('cards', '카드'),
+        ('table', '표'),
+        ('free', '자유 편집'),
+    ]
+    module = models.ForeignKey(Module, on_delete=models.CASCADE, related_name='blocks')
+    kind = models.CharField('블록 종류', max_length=10, choices=KINDS, default='text')
+    order = models.PositiveIntegerField('순서', default=100)
+    subtitle = models.CharField('소제목', max_length=200, blank=True, help_text='비워 두면 소제목 없이 보입니다.')
+    text = models.TextField('내용', blank=True)
+    image1 = models.ImageField('이미지 1', blank=True, upload_to='projects/social')
+    image2 = models.ImageField('이미지 2', blank=True, upload_to='projects/social')
+    rich = CKEditor5Field('자유 편집 내용', blank=True, config_name='default')
+    note = models.CharField('작은 설명 글', max_length=200, blank=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = '블록'
+        verbose_name_plural = '블록'
+
+    def __str__(self):
+        return f'{self.get_kind_display()} {self.subtitle}'.strip()
+
+    def lines(self):
+        """내용을 줄 단위로 나누고, 각 줄은 | 로 칸을 나눔."""
+        return [[c.strip() for c in line.split('|')] for line in self.text.splitlines() if line.strip()]
+
+    def words(self):
+        return [w.strip() for w in self.text.replace('\n', ',').split(',') if w.strip()]
