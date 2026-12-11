@@ -2,8 +2,9 @@ from django.db import models
 from django_ckeditor_5.fields import CKEditor5Field
 
 class About(models.Model):
+    id = models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')
     photo = models.ImageField(blank=True, upload_to='home/about')
-    description = models.TextField()
+    description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
