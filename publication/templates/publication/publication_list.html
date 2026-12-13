@@ -17,7 +17,7 @@
     <div class="container pt-4 pb-4 notice-detail-wrapper">
 
         <!-- publications list -->
-        <div class="notice-content text-md-start">
+        <div id="publication-list" class="notice-content text-md-start">
             {{ publication.publication|safe }}
         </div>
 
@@ -25,5 +25,95 @@
     {% endif %}
 
 </div>
+
+<style>
+    /* 논문 사이 간격 */
+    #publication-list p {
+        margin-bottom: 1.2rem;
+    }
+    /* 연도 제목 */
+    #publication-list .pub-year {
+        font-size: 1.6rem;
+        font-weight: 300;
+        color: #333;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 0.4rem;
+        margin: 3rem 0 1.5rem;
+    }
+    #publication-list .pub-year:first-child {
+        margin-top: 0;
+    }
+    /* Ko, Y. 굵게 */
+    #publication-list .pub-me {
+        font-weight: 700;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const box = document.getElementById('publication-list');
+    if (!box) return;
+
+    // 굵게 표시할 이름 (추가하려면 | 뒤에 이어서 쓰기)
+    const NAME_PATTERN = /\bKo,\s*Y\.?|고영건/g;
+    // 글자 크기를 얼마나 줄일지 (px)
+    const SHRINK_PX = 1.5;
+
+    let lastYear = null;
+
+    box.querySelectorAll('p').forEach(function (p) {
+        const text = p.textContent.replace(/\u00a0/g, ' ').trim();
+
+        // 빈 줄은 숨기기 (간격은 위 CSS로 맞춤)
+        if (!text) {
+            p.style.display = 'none';
+            return;
+        }
+
+        // 1) 글자 크기 줄이기
+        const size = parseFloat(getComputedStyle(p).fontSize);
+        p.style.fontSize = (size - SHRINK_PX) + 'px';
+
+        // 2) 이름 굵게
+        boldName(p);
+
+        // 3) 연도가 바뀌면 연도 제목 넣기
+        const m = text.match(/\((\d{4})/);
+        if (m && m[1] !== lastYear) {
+            lastYear = m[1];
+            const h = document.createElement('h3');
+            h.className = 'pub-year';
+            h.textContent = lastYear;
+            p.parentNode.insertBefore(h, p);
+        }
+    });
+
+    function boldName(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+
+        nodes.forEach(function (node) {
+            const value = node.nodeValue;
+            NAME_PATTERN.lastIndex = 0;
+            if (!NAME_PATTERN.test(value)) return;
+            NAME_PATTERN.lastIndex = 0;
+
+            const frag = document.createDocumentFragment();
+            let last = 0, m;
+            while ((m = NAME_PATTERN.exec(value))) {
+                frag.appendChild(document.createTextNode(value.slice(last, m.index)));
+                const s = document.createElement('strong');
+                s.className = 'pub-me';
+                s.textContent = m[0];
+                frag.appendChild(s);
+                last = m.index + m[0].length;
+            }
+            frag.appendChild(document.createTextNode(value.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+        });
+    }
+});
+</script>
 
 {% endblock %}
