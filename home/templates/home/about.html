@@ -1,32 +1,62 @@
-
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
 
 <style>
+    /* ---------- 전체 너비 배너 (열기구) ---------- */
     .about-banner {
+        --p: 0; --t1: 0; --t2: 0;
+        position: relative;
         width: 100vw;
         max-width: none;
         margin-left: calc(50% - 50vw);
-        margin-bottom: 40px;
+        margin-top: 24px;            /* About Us 제목과의 간격 */
+        margin-bottom: 56px;         /* 소개글과의 간격 */
+        aspect-ratio: 3000 / 1080;
+        min-height: 220px;
         overflow: hidden;
+        background: #DDF3F9 url("{% static 'img/sky.jpg' %}") center / cover no-repeat;
+    }
+    .about-banner__line {
+        position: absolute; display: block; height: auto; margin: 0;
+    }
+    .about-banner__line--1 { left: 46.27%; top: 23.02%; width: 9.39%;
+        opacity: var(--t1); transform: translateY(calc((1 - var(--t1)) * 30%)); }
+    .about-banner__line--2 { left: 46.89%; top: 30.81%; width: 8.08%;
+        opacity: var(--t2); transform: translateY(calc((1 - var(--t2)) * 30%)); }
+    .about-banner__balloon {
+        position: absolute; left: 47.13%; top: 40.13%; width: 7.14%;
+        will-change: transform;
+        transform: translateY(calc(var(--p) * 95%));
+    }
+    .about-banner__balloon img {
+        display: block; width: 100%; height: auto;
+        transform-origin: 50% 100%;
+        animation: aboutSway 6s ease-in-out infinite;
+    }
+    @keyframes aboutSway {
+        0%, 100% { transform: rotate(-1.5deg); }
+        50%      { transform: rotate(1.5deg) translateY(-3%); }
     }
 
-    .about-banner img {
-        display: block;
-        width: 100%;
-        max-width: none;
-        height: clamp(200px, 22.2vw, 480px);
-        object-fit: cover;
-        object-position: center;
-        border-radius: 0;
-        box-shadow: none;
+    /* ---------- 소개글 ---------- */
+    .description-text {
+        font-size: 1rem;             /* 16px. 더 작게: .95rem */
+        line-height: 1.9;
+        color: #444;
+        white-space: pre-line;       /* 관리자에서 줄바꿈한 대로 표시 */
+        word-break: keep-all;
+        margin: 0;
     }
 
     @media (max-width: 767px) {
-        .about-banner {
-            margin-bottom: 24px;
-        }
+        .about-banner { margin-top: 12px; margin-bottom: 32px; }
+        .description-text { font-size: .93rem; line-height: 1.8; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .about-banner { --p: 0; --t1: 1; --t2: 1; }
+        .about-banner__balloon img { animation: none; }
     }
 </style>
 
@@ -41,27 +71,72 @@
         </h2>
     </div>
 
+    <!-- 전체 너비 배너: 스크롤하면 열기구가 내려가고 문구가 나타남 -->
+    <section class="about-banner" aria-label="심리학에 더 가까이, 행복에 더 가까이">
+        <img class="about-banner__line about-banner__line--1" src="{% static 'img/text_line1.png' %}" alt="심리학에 더 가까이">
+        <img class="about-banner__line about-banner__line--2" src="{% static 'img/text_line2.png' %}" alt="행복에 더 가까이">
+        <div class="about-banner__balloon">
+            <img src="{% static 'img/balloon.png' %}" alt="열기구">
+        </div>
+    </section>
+
     {% if about %}
-
-    <!-- 전체 너비 배너 이미지 -->
-    {% if about.photo %}
-    <div class="about-banner">
-        <img src="{{ about.photo.url }}"
-             alt="about image">
-    </div>
-    {% endif %}
-
     <!-- description -->
     <div class="text-center">
         <div class="row justify-content-center">
-            <div class="col-11 col-md-10 col-lg-9">
+            <div class="col-11 col-md-10 col-lg-8">
                 <p class="description-text">{{ about.description }}</p>
             </div>
         </div>
     </div>
-
     {% endif %}
 
 </div>
+
+<script>
+(function () {
+    var banner = document.querySelector('.about-banner');
+    if (!banner || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    function clamp(v) { return Math.min(1, Math.max(0, v)); }
+    function ease(v) { return v * v * (3 - 2 * v); }
+    function apply(p) {
+        banner.style.setProperty('--p', ease(p).toFixed(4));
+        banner.style.setProperty('--t1', ease(clamp((p - 0.15) / 0.4)).toFixed(4));
+        banner.style.setProperty('--t2', ease(clamp((p - 0.5) / 0.4)).toFixed(4));
+    }
+
+    var ticking = false;
+    function update() {
+        ticking = false;
+        var top0 = banner.getBoundingClientRect().top + window.scrollY;
+        var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        /* 배너 위쪽 문구가 화면에 남아 있는 동안 효과가 끝나도록, 페이지가 짧으면 그 안에서 끝나도록 */
+        var dist = Math.min(top0 + banner.offsetHeight * 0.15, maxScroll);
+        if (dist < 60) return;                       /* 스크롤할 곳이 거의 없으면 아래 자동 재생 사용 */
+        apply(clamp(window.scrollY / dist));
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+
+    /* 페이지가 너무 짧아 스크롤이 안 되면 자동으로 천천히 재생 */
+    function autoplayIfShort() {
+        var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll >= 60) return;
+        var start = null;
+        function step(t) {
+            if (start === null) start = t;
+            var p = clamp((t - start) / 3000);
+            apply(p);
+            if (p < 1) requestAnimationFrame(step);
+        }
+        setTimeout(function () { requestAnimationFrame(step); }, 600);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('load', function () { update(); autoplayIfShort(); });
+    update();
+})();
+</script>
 
 {% endblock %}
