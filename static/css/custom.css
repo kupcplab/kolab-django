@@ -10,6 +10,23 @@
 
 
 /* ==================================================
+   Scrollbar (연구실 스크롤바)
+================================================== */
+html {
+    scrollbar-width: thin;                          /* Firefox */
+    scrollbar-color: var(--mint) #ebf6f8;           /* 손잡이, 바탕 */
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #ebf6f8; }
+::-webkit-scrollbar-thumb {
+    background: var(--mint);
+    border-radius: 10px;
+    border: 2px solid #ebf6f8;                      /* 손잡이를 가늘어 보이게 */
+}
+::-webkit-scrollbar-thumb:hover { background: var(--mint-dark); }
+
+
+/* ==================================================
    Layout - Header / Footer
 ================================================== */
 .top-bar {
