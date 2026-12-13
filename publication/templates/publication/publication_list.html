@@ -14,6 +14,9 @@
     </div>
 
     {% if publication %}
+    <!-- year filter buttons (자동 생성) -->
+    <div id="pub-filter" class="d-flex flex-wrap justify-content-center gap-2 mb-4"></div>
+
     <div class="container pt-4 pb-4 notice-detail-wrapper">
 
         <!-- publications list -->
@@ -40,18 +43,25 @@
         padding-bottom: 0.4rem;
         margin: 3rem 0 1.5rem;
     }
-    #publication-list .pub-year:first-child {
+    #publication-list .pub-year.first-visible {
         margin-top: 0;
     }
     /* Ko, Y. 굵게 */
     #publication-list .pub-me {
         font-weight: 700;
     }
+    /* 연도 버튼 */
+    #pub-filter .btn {
+        font-size: 0.95rem;
+        font-weight: 300;
+        padding: 0.3rem 1.1rem;
+    }
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const box = document.getElementById('publication-list');
+    const filterBar = document.getElementById('pub-filter');
     if (!box) return;
 
     // 굵게 표시할 이름 (추가하려면 | 뒤에 이어서 쓰기)
@@ -60,11 +70,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const SHRINK_PX = 1.5;
 
     let lastYear = null;
+    const years = [];
 
     box.querySelectorAll('p').forEach(function (p) {
         const text = p.textContent.replace(/\u00a0/g, ' ').trim();
 
-        // 빈 줄은 숨기기 (간격은 위 CSS로 맞춤)
+        // 빈 줄은 숨기기
         if (!text) {
             p.style.display = 'none';
             return;
@@ -81,39 +92,27 @@ document.addEventListener('DOMContentLoaded', function () {
         const m = text.match(/\((\d{4})/);
         if (m && m[1] !== lastYear) {
             lastYear = m[1];
+            if (!years.includes(lastYear)) years.push(lastYear);
             const h = document.createElement('h3');
             h.className = 'pub-year';
             h.textContent = lastYear;
+            h.dataset.year = lastYear;
             p.parentNode.insertBefore(h, p);
         }
+        if (lastYear) p.dataset.year = lastYear;
     });
 
-    function boldName(root) {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        while (walker.nextNode()) nodes.push(walker.currentNode);
-
-        nodes.forEach(function (node) {
-            const value = node.nodeValue;
-            NAME_PATTERN.lastIndex = 0;
-            if (!NAME_PATTERN.test(value)) return;
-            NAME_PATTERN.lastIndex = 0;
-
-            const frag = document.createDocumentFragment();
-            let last = 0, m;
-            while ((m = NAME_PATTERN.exec(value))) {
-                frag.appendChild(document.createTextNode(value.slice(last, m.index)));
-                const s = document.createElement('strong');
-                s.className = 'pub-me';
-                s.textContent = m[0];
-                frag.appendChild(s);
-                last = m.index + m[0].length;
-            }
-            frag.appendChild(document.createTextNode(value.slice(last)));
-            node.parentNode.replaceChild(frag, node);
-        });
+    // 4) 연도 버튼 만들기
+    const buttons = [];
+    function addButton(label, value) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-outline-dark rounded-pill';
+        b.textContent = label;
+        b.dataset.year = value;
+        b.addEventListener('click', function () { showYear(value); });
+        filterBar.appendChild(b);
+        buttons.push(b);
     }
-});
-</script>
-
-{% endblock %}
+    if (filterBar && years.length > 1) {
+        addButton('전체', 'all');
