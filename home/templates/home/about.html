@@ -21,14 +21,14 @@
     .about-banner__line {
         position: absolute; display: block; height: auto; margin: 0;
     }
-    .about-banner__line--1 { left: 46.27%; top: 23.02%; width: 9.39%;
+    .about-banner__line--1 { left: 46.27%; top: 54%; width: 9.39%;
         opacity: var(--t1); transform: translateY(calc((1 - var(--t1)) * 30%)); }
-    .about-banner__line--2 { left: 46.89%; top: 30.81%; width: 8.08%;
+    .about-banner__line--2 { left: 46.89%; top: 61.8%; width: 8.08%;
         opacity: var(--t2); transform: translateY(calc((1 - var(--t2)) * 30%)); }
     .about-banner__balloon {
-        position: absolute; left: 47.13%; top: 40.13%; width: 7.14%;
+        position: absolute; left: 47.13%; top: 25%; width: 7.14%;
         will-change: transform;
-        transform: translateY(calc(var(--p) * 95%));
+        transform: translateY(calc((1 - var(--p)) * 160%));
     }
     .about-banner__balloon img {
         display: block; width: 100%; height: auto;
@@ -55,7 +55,7 @@
         .description-text { font-size: .93rem; line-height: 1.8; }
     }
     @media (prefers-reduced-motion: reduce) {
-        .about-banner { --p: 0; --t1: 1; --t2: 1; }
+        .about-banner { --p: 1; --t1: 1; --t2: 1; }
         .about-banner__balloon img { animation: none; }
     }
 </style>
@@ -102,8 +102,8 @@
     function ease(v) { return v * v * (3 - 2 * v); }
     function apply(p) {
         banner.style.setProperty('--p', ease(p).toFixed(4));
-        banner.style.setProperty('--t1', ease(clamp((p - 0.15) / 0.4)).toFixed(4));
-        banner.style.setProperty('--t2', ease(clamp((p - 0.5) / 0.4)).toFixed(4));
+        banner.style.setProperty('--t1', ease(clamp((p - 0.72) / 0.18)).toFixed(4));
+        banner.style.setProperty('--t2', ease(clamp((p - 0.82) / 0.18)).toFixed(4));
     }
 
     var ticking = false;
@@ -111,8 +111,8 @@
         ticking = false;
         var top0 = banner.getBoundingClientRect().top + window.scrollY;
         var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        /* 배너 위쪽 문구가 화면에 남아 있는 동안 효과가 끝나도록, 페이지가 짧으면 그 안에서 끝나도록 */
-        var dist = Math.min(top0 + banner.offsetHeight * 0.15, maxScroll);
+        /* 문구가 화면에 남아 있는 동안 효과가 끝나도록, 페이지가 짧으면 그 안에서 끝나도록 */
+        var dist = Math.min(top0 + banner.offsetHeight * 0.25, maxScroll);
         if (dist < 60) return;                       /* 스크롤할 곳이 거의 없으면 아래 자동 재생 사용 */
         apply(clamp(window.scrollY / dist));
     }
