@@ -1,15 +1,61 @@
 {% extends 'base.html' %}
 {% block content %}
 
+<style>
+    /* 학위별 인원수 (Lab Alumni 제목 아래) */
+    .member-stats {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+    }
+    .member-stat {
+        padding: 0 clamp(16px, 2.5vw, 32px);
+        text-align: center;
+    }
+    .member-stat + .member-stat {
+        border-left: 1px solid var(--mint);
+    }
+    .member-stat__num {
+        display: block;
+        font-size: clamp(24px, 2.4vw, 34px);
+        font-weight: 300;
+        line-height: 1.2;
+        color: var(--mint-dark);
+    }
+    .member-stat__label {
+        display: block;
+        font-size: clamp(12px, 1vw, 14px);
+        color: #777;
+        letter-spacing: .03em;
+    }
+</style>
+
 <div class="container py-4 py-md-5">
 
     <br class="mobile-delete">
-    
+
     <!-- page title -->
     <div class="text-center mb-4 mb-md-5">
         <h2 class="display-6 display-md-4" style="font-weight: 200;">
             Lab Alumni
         </h2>
+
+        <!-- 학위별 인원수: 관리자 화면에 등록된 인원을 자동으로 셉니다 -->
+        <div class="member-stats">
+            {% if phds_list %}
+            <div class="member-stat">
+                <span class="member-stat__num">{{ phds_list|length }}</span>
+                <span class="member-stat__label">Ph.D.</span>
+            </div>
+            {% endif %}
+            {% if masters_list %}
+            <div class="member-stat">
+                <span class="member-stat__num">{{ masters_list|length }}</span>
+                <span class="member-stat__label">M.A.</span>
+            </div>
+            {% endif %}
+        </div>
     </div>
 
     <!-- ================= PhD ================= -->
