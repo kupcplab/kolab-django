@@ -112,7 +112,7 @@ html {
 ================================================== */
 h2.display-6 {
     font-size: clamp(2.2rem, 3.6vw, 3.4rem);   /* 크게 */
-    font-weight: 200 !important;               /* 얇게 */
+    font-weight: 100 !important;               /* 아주 얇게 */
     letter-spacing: -0.01em;
 }
 
@@ -122,7 +122,7 @@ h2.display-6 {
 ================================================== */
 .project-title,
 .project-title * {
-    font-size: clamp(1.35rem, 2vw, 2rem) !important;   /* 프로젝트 이름: 크게 */
+    font-size: clamp(1.2rem, 1.7vw, 1.7rem) !important;   /* 프로젝트 이름 */
     font-weight: 300 !important;                       /* 프로젝트 이름: 얇게 */
     letter-spacing: -0.02em;
     line-height: 1.4;
@@ -154,6 +154,24 @@ h2.display-6 {
     background-color: var(--mint-dark);
     border-color: var(--mint-dark);
     color: white;
+}
+
+
+/* 프로젝트 사이 간격 (구분선 위아래 여백) */
+.container > .row.justify-content-center + hr {
+    margin-top: 5rem !important;
+    margin-bottom: 5rem !important;
+    width: 60%;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    opacity: .15;
+}
+@media (max-width: 767px) {
+    .container > .row.justify-content-center + hr {
+        margin-top: 3rem !important;
+        margin-bottom: 3rem !important;
+        width: 80%;
+    }
 }
 
 
