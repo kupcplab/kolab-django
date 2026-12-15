@@ -130,7 +130,7 @@ h2.display-6 {
 }
 
 .description-text {
-    font-size: clamp(0.92rem, 0.95vw, 1.02rem) !important;  /* 설명글: 제목보다 확실히 작게 */
+    font-size: clamp(1rem, 1.05vw, 1.1rem) !important;      /* 설명글 */
     font-weight: 300;                                      /* 설명글: 얇게 */
     color: #4a4f55;
     text-align: justify;
