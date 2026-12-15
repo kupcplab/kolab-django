@@ -123,14 +123,14 @@ h2.display-6 {
 .project-title,
 .project-title * {
     font-size: clamp(1.2rem, 1.7vw, 1.7rem) !important;   /* 프로젝트 이름 */
-    font-weight: 300 !important;                       /* 프로젝트 이름: 얇게 */
+    font-weight: 600 !important;                       /* 프로젝트 이름: 진하게 */
     letter-spacing: -0.02em;
     line-height: 1.4;
     color: #1d2125;
 }
 
 .description-text {
-    font-size: clamp(1rem, 1.05vw, 1.1rem) !important;      /* 설명글 */
+    font-size: clamp(1rem, 1.05vw, 1.1rem) !important;      /* 설명글 (프로젝트·About 공통) */
     font-weight: 300;                                      /* 설명글: 얇게 */
     color: #4a4f55;
     text-align: justify;
@@ -156,6 +156,15 @@ h2.display-6 {
     color: white;
 }
 
+
+/* People > Director 소개글은 원래 모양 유지 */
+.container:has(.director-name) .description-text {
+    font-size: clamp(0.85rem, 0.9vw, 1.05rem) !important;
+    font-weight: 400;
+    color: inherit;
+    line-height: 1.8;
+    letter-spacing: normal;
+}
 
 /* 프로젝트 사이 간격 (구분선 위아래 여백) */
 .container > .row.justify-content-center + hr {
